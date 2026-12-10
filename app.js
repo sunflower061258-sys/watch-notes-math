@@ -365,23 +365,55 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
       .replace(/>/g, '&gt;');
   }
 
+  function formatStructuredLines(text) {
+    const lines = text.split(/\r?\n/);
+    const out = [];
+    for (const rawLine of lines) {
+      const t = rawLine.trim();
+      if (!t) continue;
+      if (/^(Problem|Question|Part|Section|第.+[题部分章])\b/i.test(t) || /^Q\d+[\.\:\s]/i.test(t)) {
+        out.push({ kind: 'major', text: t.replace(/^▶\s*/, '') });
+      } else if (/^(\([a-z0-9]{1,3}\)|\([ivx]{1,4}\)|[a-z]\))\s*/i.test(t)) {
+        out.push({ kind: 'sub', text: t.replace(/^▎\s*/, '') });
+      } else {
+        out.push({ kind: 'normal', text: t });
+      }
+    }
+    return out;
+  }
+
   function renderPreview(blocks) {
     watchPreview.innerHTML = '';
     imageList.innerHTML = '';
     let imgCount = 0;
+    let seenMajor = false;
 
     for (const block of blocks) {
       if (block.type === 'text') {
-        const lines = block.value.split(/\r?\n/);
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed) continue;
-          const p = document.createElement('p');
-          if (/^Problem\s+\d+|^第.+题/.test(trimmed)) {
+        const items = formatStructuredLines(block.value);
+        for (const item of items) {
+          if (item.kind === 'major') {
+            if (seenMajor) {
+              const div = document.createElement('div');
+              div.className = 'watch-divider';
+              div.textContent = '════════════';
+              watchPreview.appendChild(div);
+            }
+            seenMajor = true;
+            const p = document.createElement('p');
             p.className = 'watch-heading';
+            p.textContent = `▶ ${item.text}`;
+            watchPreview.appendChild(p);
+          } else if (item.kind === 'sub') {
+            const p = document.createElement('p');
+            p.className = 'watch-subhead';
+            p.textContent = `▎${item.text}`;
+            watchPreview.appendChild(p);
+          } else {
+            const p = document.createElement('p');
+            p.textContent = item.text;
+            watchPreview.appendChild(p);
           }
-          p.textContent = trimmed;
-          watchPreview.appendChild(p);
         }
       } else if (block.type === 'image') {
         imgCount++;
@@ -470,9 +502,22 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
   }
 
   function buildPlainText(blocks) {
+    let seenMajor = false;
     return blocks
       .map((b) => {
-        if (b.type === 'text') return b.value.trim();
+        if (b.type === 'text') {
+          return formatStructuredLines(b.value)
+            .map((item) => {
+              if (item.kind === 'major') {
+                const prefix = seenMajor ? '════════════\n' : '';
+                seenMajor = true;
+                return `${prefix}▶ ${item.text}`;
+              }
+              if (item.kind === 'sub') return `▎${item.text}`;
+              return item.text;
+            })
+            .join('\n');
+        }
         if (b.type === 'image') return `[公式: ${latexToUnicode(b.tex)}]`;
         return '';
       })
@@ -482,12 +527,22 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
 
   function buildRichHtml(blocks) {
     const parts = [];
+    let seenMajor = false;
     for (const b of blocks) {
       if (b.type === 'text') {
-        const lines = b.value.split(/\r?\n/);
-        for (const line of lines) {
-          const t = line.trim();
-          if (t) parts.push(`<p>${escapeHtml(t)}</p>`);
+        const items = formatStructuredLines(b.value);
+        for (const item of items) {
+          if (item.kind === 'major') {
+            if (seenMajor) {
+              parts.push('<p>════════════</p>');
+            }
+            seenMajor = true;
+            parts.push(`<p><b>▶ ${escapeHtml(item.text)}</b></p>`);
+          } else if (item.kind === 'sub') {
+            parts.push(`<p><b>▎${escapeHtml(item.text)}</b></p>`);
+          } else {
+            parts.push(`<p>${escapeHtml(item.text)}</p>`);
+          }
         }
       } else if (b.type === 'image') {
         parts.push(`<p><img src="${b.dataUrl}" width="${b.displayWidth}" height="${b.displayHeight}" alt="formula" /></p>`);

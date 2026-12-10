@@ -246,11 +246,27 @@ textarea:focus {
   margin: 0 0 6px;
 }
 
+.watch-screen .watch-divider {
+  color: #6b7280;
+  font-size: 11px;
+  letter-spacing: -1px;
+  margin: 10px 0 2px;
+  border-top: 1px solid #374151;
+  padding-top: 6px;
+}
+
 .watch-screen .watch-heading {
   font-weight: 700;
   color: #ffd60a;
-  margin-top: 8px;
-  margin-bottom: 4px;
+  margin-top: 2px;
+  margin-bottom: 5px;
+}
+
+.watch-screen .watch-subhead {
+  font-weight: 600;
+  color: #60a5fa;
+  margin-top: 6px;
+  margin-bottom: 3px;
 }
 
 .watch-screen .watch-formula-img {

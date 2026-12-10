@@ -294,25 +294,26 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
     svg.setAttribute('color', '#ffffff');
 
     // Determine natural pixel size from ex attributes
+    // Watch 41mm body text is ~14px, where 1ex ≈ 7-8px.
     const wAttr = svg.getAttribute('width') || '10ex';
     const hAttr = svg.getAttribute('height') || '3ex';
     const exToPx = 8.0 * scaleFactor;
     let w = parseFloat(wAttr) * exToPx;
     let h = parseFloat(hAttr) * exToPx;
 
-    if (!Number.isFinite(w) || w <= 0) w = 240;
-    if (!Number.isFinite(h) || h <= 0) h = 48;
+    if (!Number.isFinite(w) || w <= 0) w = 120;
+    if (!Number.isFinite(h) || h <= 0) h = 28;
 
-    // Clamp max width for 41mm Apple Watch Notes readability (~330 logical px)
-    const maxContentWidth = 316;
+    // Clamp max width for 41mm Apple Watch Notes readability (~280 logical px)
+    const maxContentWidth = 280;
     if (w > maxContentWidth) {
       const ratio = maxContentWidth / w;
       w = maxContentWidth;
       h = h * ratio;
     }
 
-    const padX = 10;
-    const padY = 8;
+    const padX = 8;
+    const padY = 6;
     const dpr = 2; // 2x retina crispness for Watch & iPhone
     const canvasW = Math.ceil((w + padX * 2) * dpr);
     const canvasH = Math.ceil((h + padY * 2) * dpr);
@@ -388,6 +389,8 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
         img.className = 'watch-formula-img';
         img.src = block.dataUrl;
         img.alt = block.tex;
+        // Scale to match 204px preview bezel vs ~300px logical Watch width
+        img.style.width = `${Math.min(Math.round(block.displayWidth * 0.68), 184)}px`;
         watchPreview.appendChild(img);
 
         const item = document.createElement('div');
@@ -434,9 +437,12 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
       return;
     }
 
-    const scale = parseFloat(optScale.value) || 2.6;
+    const scale = parseFloat(optScale.value) || 1.25;
     const parsed = parseContentToBlocks(raw);
     const rendered = [];
+
+    // Warn if text looks like web-selected copy with stripped display equations
+    const hasMissingBlocks = /:\s*\n\s*\n/.test(raw) && !/\$\$|\\\[/.test(raw);
 
     for (const block of parsed) {
       if (block.type === 'text') {
@@ -454,6 +460,10 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
 
     lastBlocks = rendered;
     renderPreview(rendered);
+
+    if (hasMissingBlocks) {
+      showFeedback('⚠️ 检测到文本里有“冒号后空行”且缺少 $$ 公式块，可能是直接选区复制网页导致公式丢失。请改用 AI 回复底部的「复制」按钮！', true);
+    }
 
     btnConvert.disabled = false;
     btnConvert.textContent = '✨ 一键转换并生成 41mm 预览';

@@ -138,7 +138,7 @@ $$x_1(t) = 0.7143\\cos(1.5811t) + 0.2857\\cos(2.4495t)$$`;
     let s = tex.trim();
     s = s.replace(/\\left\s*/g, '').replace(/\\right\s*/g, '');
     s = s.replace(/\\(text|mathrm|mathbf|boldsymbol)\{([^}]*)\}/g, '$2');
-    s = s.replace(/\{\}/g, '');
+    s = s.replace(/\{\}/g, ' ');
 
     s = replaceFrac(s);
     s = replaceBalancedCommand(s, 'sqrt', (inner) => {

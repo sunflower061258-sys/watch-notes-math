@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Watch笔记公式" />
+  <meta name="theme-color" content="#0b0c10" />
+  <title>Watch 41mm 备忘录公式转换器</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        packages: {'[+]': ['ams']}
+      },
+      svg: {
+        fontCache: 'none'
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Watch 备忘录公式转换</h1>
+        <p class="subtitle">专为 Apple Watch 41mm 优化 · 行内转 Unicode · 矩阵转黑底白字图</p>
+      </div>
+      <span id="engineStatus" class="badge badge-loading">公式引擎加载中…</span>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <label for="inputText">1. 粘贴 AI 回答（点 AI 的「复制」按钮效果最佳）</label>
+        <div class="btn-row">
+          <button id="btnPaste" class="btn btn-primary btn-sm" type="button">📋 从剪贴板粘贴</button>
+          <button id="btnExample" class="btn btn-ghost btn-sm" type="button">填入示例</button>
+          <button id="btnClear" class="btn btn-ghost btn-sm" type="button">清空</button>
+        </div>
+      </div>
+      <textarea id="inputText" rows="7" placeholder="在这里粘贴包含 $...$、$$...$$ 或 \begin{bmatrix}...\end{bmatrix} 的工科解答…"></textarea>
+
+      <div class="options-row">
+        <label class="toggle">
+          <input type="checkbox" id="optAutoBreak" checked />
+          <span>长公式自动换行（适配 41mm 窄屏）</span>
+        </label>
+        <label class="select-wrap">
+          <span>字号：</span>
+          <select id="optScale">
+            <option value="2.2">标准 (推荐)</option>
+            <option value="2.6" selected>大号 (41mm 更清晰)</option>
+            <option value="1.8">紧凑 (适合大矩阵)</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="btnConvert" class="btn btn-accent btn-full" type="button">✨ 一键转换并生成 41mm 预览</button>
+    </section>
+
+    <section id="resultSection" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2>2. Apple Watch 41mm 实时预览</h2>
+          <p class="subtitle">模拟 41mm 备忘录纯黑屏幕宽度（点击单张图片可单独保存）</p>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnCopyRich" class="btn btn-success btn-full" type="button">📎 一键复制图文（直接粘贴到备忘录）</button>
+        <button id="btnCopyPlain" class="btn btn-ghost btn-sm" type="button">仅复制纯文本</button>
+      </div>
+      <div id="copyFeedback" class="feedback hidden"></div>
+
+      <div class="watch-bezel">
+        <div class="watch-screen" id="watchPreview">
+          <!-- 动态生成预览 -->
+        </div>
+      </div>
+
+      <div id="fallbackImages" class="fallback-box hidden">
+        <h3>单张公式图兜底区（长按图片可保存/拷贝）</h3>
+        <div id="imageList" class="image-list"></div>
+      </div>
+    </section>
+
+    <details class="card help-card">
+      <summary>💡 使用技巧 & 添加到 iPhone 主屏幕</summary>
+      <ul>
+        <li><strong>复制 AI 回答时</strong>：请点 ChatGPT / Gemini / Claude 底部的「复制」按钮，不要直接选区复制，否则矩阵和块级公式会丢失。</li>
+        <li><strong>粘贴到备忘录</strong>：点击「一键复制图文」后，打开 iPhone「备忘录」长按空白处点「粘贴」，文字和黑底公式图会一起出现。</li>
+        <li><strong>添加到主屏幕</strong>：在 Safari 点底部分享按钮 →「添加到主屏幕」，以后就像原生 App 一样直接打开使用。</li>
+      </ul>
+    </details>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

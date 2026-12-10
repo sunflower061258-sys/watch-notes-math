@@ -1,0 +1,9 @@
+{
+  "name": "Watch 41mm 备忘录公式转换器",
+  "short_name": "Watch公式",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "icons": []
+}
